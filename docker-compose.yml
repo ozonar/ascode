@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: code-rag-ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_HOST=0.0.0.0:11434
+    volumes:
+      - ollama_data:/root/.ollama
+    command: serve
+
+  code-rag-server:
+    build: .
+    container_name: code-rag-server
+    ports:
+      - "8080:8080"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-4-turbo}
+      - HTTP_PORT=8080
+      - LANCEDB_PATH=/app/data/lancedb
+      - REPOS_DIR=/app/repos
+      - DOCS_DIR=/app/docs
+    volumes:
+      - ./data:/app/data
+      - ./repos:/app/repos
+      - ./docs:/app/docs
+    depends_on:
+      - ollama
+    command: serve
+
+  code-rag-mcp:
+    build: .
+    container_name: code-rag-mcp
+    ports:
+      - "3000:3000"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      - MCP_PORT=3000
+      - LANCEDB_PATH=/app/data/lancedb
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - code-rag-server
+    command: serve-mcp
+
+volumes:
+  ollama_data:
+
+networks:
+  default:
+    name: code-rag-network

@@ -1,0 +1,50 @@
+# Build artifacts
+/bin/
+/dist/
+*.exe
+*.dll
+*.so
+
+*.dylib
+
+# Go
+vendor/
+*.out
+coverage.html
+go.sum
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Database
+/data/
+*.db
+*.ldb
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Repository files (optional - comment out if indexing local repos)
+/repos/
+/docs/
+
+*.md
+/lib/
